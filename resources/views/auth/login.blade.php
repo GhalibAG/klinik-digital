@@ -45,6 +45,13 @@
                 <h2 class="text-3xl font-bold text-slate-800 mb-2">Selamat Datang</h2>
                 <p class="text-slate-500 font-medium mb-8">Silakan masuk menggunakan email dan password Anda.</p>
 
+                @if (session('success'))
+                    <div class="mb-6 p-4 bg-teal-50 text-teal-700 rounded-xl text-sm font-semibold border border-teal-100 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        {{ session('success') }}
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div class="mb-6 p-4 bg-red-50 text-red-600 rounded-xl text-sm font-semibold border border-red-100">
                         Email atau password yang Anda masukkan salah.

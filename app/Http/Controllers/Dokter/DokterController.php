@@ -45,7 +45,41 @@ class DokterController extends Controller
 
         $riwayat_pemeriksaan = $queryRiwayat->get();
 
-        return view('dokter.dashboard', compact('antreans', 'riwayat_pemeriksaan', 'tanggal', 'startDate', 'endDate'));
+        // 3. Hitung Rekapan Data Widget
+        $total_pasien_hari_ini = RiwayatMedis::where('nama_dokter', $nama_saya)
+            ->whereDate('tanggal', Carbon::today())
+            ->count();
+
+        $total_pasien_keseluruhan = RiwayatMedis::where('nama_dokter', $nama_saya)->count();
+
+        $sisa_antrean = Antrean::where('nama_dokter', $nama_saya)
+            ->whereDate('tanggal', Carbon::today())
+            ->whereIn('status', ['menunggu', 'dipanggil'])
+            ->count();
+
+        // 4. Data Grafik 7 Hari Terakhir (Antrean Dokter Ini)
+        $chartLabels = [];
+        $chartData = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::today()->subDays($i);
+            $chartLabels[] = $date->translatedFormat('d M');
+            $chartData[] = Antrean::where('nama_dokter', $nama_saya)
+                ->whereDate('tanggal', $date)
+                ->count();
+        }
+
+        return view('dokter.dashboard', compact(
+            'antreans', 
+            'riwayat_pemeriksaan', 
+            'tanggal', 
+            'startDate', 
+            'endDate',
+            'total_pasien_hari_ini',
+            'total_pasien_keseluruhan',
+            'sisa_antrean',
+            'chartLabels',
+            'chartData'
+        ));
     }
 
     // Fungsi mengubah status antrean jadi "dipanggil"
@@ -91,5 +125,24 @@ class DokterController extends Controller
         $antrean->update(['status' => 'selesai']);
 
         return back()->with('success', 'Pemeriksaan selesai. Riwayat medis berhasil dikirim ke pasien.');
+    }
+
+    // Fungsi dokter mengubah riwayat medis
+    public function updateRiwayat(Request $request, $id)
+    {
+        $request->validate([
+            'diagnosa' => 'required|string',
+            'resep' => 'nullable|string',
+        ]);
+
+        $riwayat = RiwayatMedis::where('nama_dokter', Auth::user()->name)->findOrFail($id);
+        
+        $riwayat->update([
+            'diagnosa' => $request->diagnosa,
+            'resep' => $request->resep,
+            // Tanggal dan nama_dokter tidak perlu diubah karena ini khusus riwayat dokternya sendiri
+        ]);
+
+        return back()->with('success', 'Data riwayat medis berhasil diperbarui.');
     }
 }

@@ -7,6 +7,7 @@
     <title>Dashboard Dokter - Klinik Digital</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body {
             font-family: 'Montserrat', sans-serif;
@@ -124,6 +125,53 @@
                         </ul>
                     </div>
                 @endif
+
+                <!-- WIDGET DASHBOARD DOKTER -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                    <!-- Sisa Antrean Hari Ini -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                        <div class="w-14 h-14 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-500">Antrean Aktif Hari Ini</p>
+                            <h3 class="text-3xl font-bold text-slate-800 mt-1">{{ $sisa_antrean }}</h3>
+                        </div>
+                    </div>
+
+                    <!-- Total Pasien Selesai Hari Ini -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                        <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-500">Diperiksa Hari Ini</p>
+                            <h3 class="text-3xl font-bold text-slate-800 mt-1">{{ $total_pasien_hari_ini }}</h3>
+                        </div>
+                    </div>
+
+                    <!-- Total Pasien Keseluruhan -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                        <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-500">Total Semua Pasien</p>
+                            <h3 class="text-3xl font-bold text-slate-800 mt-1">{{ $total_pasien_keseluruhan }}</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GRAFIK 7 HARI TERAKHIR -->
+                <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm mb-12">
+                    <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                        Grafik Antrean (7 Hari Terakhir)
+                    </h3>
+                    <div class="relative h-72 w-full">
+                        <canvas id="antreanChart"></canvas>
+                    </div>
+                </div>
 
                 <!-- 1. BAGIAN ANTREAN AKTIF -->
                 <div class="mb-12">
@@ -273,10 +321,18 @@
                                             <td class="p-4 text-slate-600">{{ $riwayat->diagnosa }}</td>
                                             <td class="p-4 text-slate-600">{{ $riwayat->resep }}</td>
                                             <td class="p-4 text-right">
-                                                <a href="{{ route('riwayat.pdf', $riwayat->id) }}" target="_blank" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-slate-800 text-white font-bold text-xs rounded-lg hover:bg-slate-900 transition-colors">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                                                    Cetak PDF
-                                                </a>
+                                                <div class="flex items-center justify-end gap-2">
+                                                    <button type="button" 
+                                                        onclick="openEditModal('{{ $riwayat->id }}', '{{ addslashes($riwayat->diagnosa) }}', '{{ addslashes($riwayat->resep) }}')"
+                                                        class="inline-flex items-center justify-center gap-2 px-3 py-2 bg-amber-500 text-white font-bold text-xs rounded-lg hover:bg-amber-600 transition-colors shadow-sm">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                                        Edit
+                                                    </button>
+                                                    <a href="{{ route('riwayat.pdf', $riwayat->id) }}" target="_blank" class="inline-flex items-center justify-center gap-2 px-3 py-2 bg-slate-800 text-white font-bold text-xs rounded-lg hover:bg-slate-900 transition-colors">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                                        PDF
+                                                    </a>
+                                                </div>
                                             </td>
                                         </tr>
                                     @empty
@@ -297,6 +353,113 @@
 
     </div>
 
+    <!-- Modal Edit Riwayat Medis -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+            <div class="fixed inset-0 transition-opacity bg-slate-900/50 backdrop-blur-sm" aria-hidden="true" onclick="closeEditModal()"></div>
+
+            <div class="relative inline-block overflow-hidden text-left align-bottom transition-all transform bg-white rounded-2xl shadow-xl sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
+                <div class="px-6 py-4 border-b border-slate-100 bg-teal-50/50 flex justify-between items-center">
+                    <h3 class="text-lg font-bold text-slate-800" id="modal-title">Edit Hasil Pemeriksaan</h3>
+                    <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-500 transition-colors">
+                        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <form id="editForm" method="POST" action="">
+                    @csrf
+                    @method('PUT')
+                    <div class="px-6 py-6 space-y-5">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Diagnosa</label>
+                            <textarea name="diagnosa" id="edit_diagnosa" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Resep Obat</label>
+                            <textarea name="resep" id="edit_resep" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none resize-none"></textarea>
+                        </div>
+                    </div>
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+                        <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-200 bg-slate-200/50 rounded-xl transition-colors">
+                            Batal
+                        </button>
+                        <button type="submit" class="px-5 py-2.5 text-sm font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition-colors">
+                            Simpan Perubahan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Chart.js -->
+    <script>
+        const ctx = document.getElementById('antreanChart').getContext('2d');
+        const chartLabels = @json($chartLabels);
+        const chartData = @json($chartData);
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Jumlah Antrean',
+                    data: chartData,
+                    borderColor: '#0d9488', // teal-600
+                    backgroundColor: 'rgba(13, 148, 136, 0.1)',
+                    borderWidth: 3,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#0d9488',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            precision: 0
+                        },
+                        grid: {
+                            color: '#f1f5f9',
+                            drawBorder: false,
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false,
+                            drawBorder: false,
+                        }
+                    }
+                }
+            }
+        });
+
+        // Script untuk Modal Edit Riwayat
+        function openEditModal(id, diagnosa, resep) {
+            const form = document.getElementById('editForm');
+            form.action = `/dokter/riwayat-medis/${id}`;
+            
+            document.getElementById('edit_diagnosa').value = diagnosa;
+            document.getElementById('edit_resep').value = resep;
+            
+            document.getElementById('editModal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+        }
+    </script>
 </body>
 
 </html>

@@ -44,10 +44,7 @@ class RegisterController extends Controller
             'role' => 'pasien', // Otomatis jadi pasien
         ]);
 
-        // 3. Langsung Login-kan user yang baru mendaftar
-        Auth::login($user);
-
-        // 4. Lempar langsung ke Dashboard Pasien
-        return redirect()->route('pasien.dashboard');
+        // 3. Redirect ke halaman login dengan pesan sukses
+        return redirect()->route('login')->with('success', 'Akun telah berhasil dibuat. Silakan login.');
     }
 }

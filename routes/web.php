@@ -55,6 +55,9 @@ Route::middleware(['auth', 'role:dokter'])->group(function () {
     Route::get('/dokter/jadwal', [\App\Http\Controllers\Dokter\JadwalController::class, 'index'])->name('dokter.jadwal.index');
     Route::post('/dokter/jadwal', [\App\Http\Controllers\Dokter\JadwalController::class, 'store'])->name('dokter.jadwal.store');
     Route::delete('/dokter/jadwal/{id}', [\App\Http\Controllers\Dokter\JadwalController::class, 'destroy'])->name('dokter.jadwal.destroy');
+
+    // Riwayat Medis
+    Route::put('/dokter/riwayat-medis/{id}', [\App\Http\Controllers\Dokter\DokterController::class, 'updateRiwayat'])->name('dokter.riwayat.update');
 });
 
 // --- ROUTE KHUSUS ADMIN ---
@@ -80,6 +83,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Riwayat Medis
     Route::get('/admin/riwayat-medis', [\App\Http\Controllers\Admin\RiwayatMedisController::class, 'index'])->name('admin.riwayat.index');
+    Route::delete('/admin/riwayat-medis/{id}', [\App\Http\Controllers\Admin\RiwayatMedisController::class, 'destroy'])->name('admin.riwayat.destroy');
 });
 
 // Route bersama untuk cetak PDF Riwayat Medis (Diamankan di Controller)
